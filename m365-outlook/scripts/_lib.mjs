@@ -2,8 +2,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+export function writeJson(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+}
+
+export function readJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
 export function tokenPath() {
-  return process.env.MS_TOKEN_PATH || path.join(os.homedir(), '.openclaw', 'secrets', 'ms_graph_token.json');
+  return process.env.MS_TOKEN_PATH || path.join(os.homedir(), '.opencode', 'secrets', 'ms_graph_token.json');
 }
 
 export function ensureSecretsDir() {

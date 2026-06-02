@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { fetchJson, getAccessToken, parseArgs } from '/home/node/.openclaw/custom-skills/m365-outlook/scripts/_lib.mjs';
+import { fetchJson, getAccessToken, parseArgs } from './_lib.mjs';
 
 const args = parseArgs(process.argv);
 const q = args.q || args.subject;

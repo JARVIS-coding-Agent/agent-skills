@@ -1,23 +1,32 @@
 import { getAccessToken, fetchJson, parseArgs } from './_lib.mjs';
 
-const args = parseArgs(process.argv);
-const token = await getAccessToken();
+async function main() {
+  const args = parseArgs(process.argv);
+  const from = args.from;
+  const to = args.to;
 
-const { from, to } = args;
-let url = 'https://graph.microsoft.com/v1.0/me/events';
-const params = new URLSearchParams();
+  if (!from || !to) {
+    console.error('Usage: node graph_calendar_list.mjs --from <ISO_START> --to <ISO_END>');
+    process.exit(1);
+  }
 
-if (from) params.append('startDateTime', from);
-if (to) params.append('endDateTime', to);
+  try {
+    const token = await getAccessToken();
+    const url = `https://graph.microsoft.com/v1.0/me/calendarView?startDateTime=${encodeURIComponent(from)}&endDateTime=${encodeURIComponent(to)}`;
 
-const finalUrl = `${url}?${params.toString()}`;
+    const data = await fetchJson(url, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
-try {
-  const data = await fetchJson(finalUrl, {
-    headers: { 'Authorization': `Bearer ${token}` },
-  });
-  console.log(JSON.stringify(data.value, null, 2));
-} catch (err) {
-  console.error(err);
-  process.exit(1);
+    console.log(JSON.stringify(data.value, null, 2));
+  } catch (err) {
+    console.error('Error fetching calendar events:', err.message);
+    if (err.data) console.error('API Response:', JSON.stringify(err.data, null, 2));
+    process.exit(1);
+  }
 }
+
+main();

@@ -19,17 +19,18 @@ description: 透過 Microsoft Graph 以 Delegated OAuth（device code flow）讀
 > 本 skill 預設使用 **Device Code Flow**，不需要 redirect URI，較適合 headless/遠端環境。
 
 ## Token 存放位置
-- 預設：`~/.openclaw/secrets/ms_graph_token.json`
+- 預設：`~/.opencode/secrets/ms_graph_token.json`
 
 ## 指令（Canonical）
 
 ### 0) 登入 / 更新 token（必要時）
-- `node /home/node/.openclaw/custom-skills/m365-outlook/scripts/ms_login_device_code.mjs`
+- `node /home/node/.opencode/skills/m365-outlook/scripts/ms_request_code.mjs` (步驟 1：獲取驗證碼)
+- `node /home/node/.opencode/skills/m365-outlook/scripts/ms_complete_login.mjs` (步驟 2：完成授權並領取 token)
 
 成功後會在 token 檔寫入：`access_token / refresh_token / expires_at`。
 
 ### 1) 列出/搜尋信件（只讀）
-- `node /home/node/.openclaw/custom-skills/m365-outlook/scripts/graph_mail_list.mjs --top 20`
+- `node /home/node/.opencode/skills/m365-outlook/scripts/graph_mail_list.mjs --top 20`
 - 依條件過濾（可組合）：
   - `--from 2026-02-25T00:00:00Z`
   - `--to 2026-02-26T00:00:00Z`
@@ -39,7 +40,7 @@ description: 透過 Microsoft Graph 以 Delegated OAuth（device code flow）讀
 輸出：JSON（供 agent 摘要與整理），每封至少包含：`id, receivedDateTime, from, subject, webLink, bodyPreview`。
 
 ### 2) 寄信（建議預設人工確認）
-- `node /home/node/.openclaw/custom-skills/m365-outlook/scripts/graph_mail_send.mjs --to a@b.com --subject "..." --text "..."`
+- `node /home/node/.opencode/skills/m365-outlook/scripts/graph_mail_send.mjs --to a@b.com --subject "..." --text "..."`
 
 建議流程：
 1. 先由 agent 產生草稿（收件者/主旨/內文）。
